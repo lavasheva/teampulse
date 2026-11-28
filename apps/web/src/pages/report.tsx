@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Avatar, Button, EmptyState } from '../components/ui'
+import { Avatar, Button, EmptyState, PageHeader } from '../components/ui'
 import { formatDate, formatDay, formatNumber } from '../data/presentation'
 import { reportTotals } from '../data/report'
 import { useTeam } from '../data/workspace'
@@ -7,7 +7,7 @@ import { paths } from '../routes'
 
 export function Report() {
   const { project, team } = useTeam()
-  if (!project || !team) return <main className="p-8"><EmptyState title="Отчёт недоступен"><Link to={paths.projects}>Мои проекты</Link></EmptyState></main>
+  if (!project || !team) return <EmptyState title="Отчёт недоступен"><Link to={paths.projects}>Мои проекты</Link></EmptyState>
 
   const totals = reportTotals(project.id, team)
   const participants = team.members.map(member => ({ ...member, totals: totals.members[member.id] ?? { ...member.work, share: member.share, activeDays: member.activeDays } }))
@@ -26,18 +26,21 @@ export function Report() {
   ] as const
   const exclusions = team.members.flatMap(member => member.exclusions).reduce((sum, item) => sum + item.lines, 0)
 
-  return <main className="report-screen">
+  return <div className="report-screen">
     <div className="report-toolbar">
-      <Link to={paths.team(project.id, team.id)}>← {team.name} / Итоговый отчёт</Link>
-      <div className="actions">
-        <Button variant="outline" onClick={() => window.print()}>Сохранить как PDF</Button>
-        <Button onClick={() => window.print()}>Печать</Button>
-      </div>
+      <PageHeader
+        title="Итоговый отчёт"
+        eyebrow={<Link to={paths.team(project.id, team.id)}>← {team.name}</Link>}
+        actions={<>
+          <Button variant="outline" onClick={() => window.print()}>Сохранить как PDF</Button>
+          <Button onClick={() => window.print()}>Печать</Button>
+        </>}
+      />
     </div>
     <article className="report-sheet">
       <header className="mb-6">
         <p className="mb-1 text-xs font-semibold text-brand uppercase">Итоговый отчёт команды</p>
-        <h1>{team.name}</h1>
+        <h2 className="text-[28px] font-bold leading-tight tracking-tight">{team.name}</h2>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">{metadata.map(([label, value]) => <div key={label}><dt className="font-medium uppercase muted">{label}</dt><dd className="mt-0.5 break-words">{value}</dd></div>)}</dl>
       </header>
       <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{stats.map(([label, value]) => <div key={label} className="rounded-md border border-line p-3">
@@ -71,5 +74,5 @@ export function Report() {
         Отчёт учитывает работу в репозитории. Вклад вне репозитория не входит в расчёт. Исключено строк: {formatNumber(exclusions)}.
       </footer>
     </article>
-  </main>
+  </div>
 }

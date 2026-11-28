@@ -21,9 +21,7 @@ export function Summaries() {
 
   return <>
     <PageHeader title="Сводки"
-      eyebrow={filteredTeam
-        ? <Link to={paths.team(project.id, filteredTeam.id)}>← {filteredTeam.name}</Link>
-        : <Link to={paths.project(project.id)}>← {project.settings.name}</Link>}
+      eyebrow={project.settings.name}
       description={filteredTeam ? 'Команда «' + filteredTeam.name + '»' : 'Еженедельные сводки по проекту и командам'}
       actions={manager && <>
         <Button asChild variant="outline"><a href="#mailing">Настроить рассылку</a></Button>

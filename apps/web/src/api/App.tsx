@@ -10,6 +10,7 @@ import { CollectedTeamCard } from '../components/project-team-card'
 import { CollectedMembers } from '../components/contributions'
 import { auditLabels, eventLabels, roleLabel } from './labels'
 import { TeamAnalytics } from './analytics'
+import { paths } from '../routes'
 
 function ErrorText({ error }: { error: unknown }) {
   return error ? <p role="alert" className="mt-3 text-sm">{error instanceof Error ? error.message : 'Не удалось выполнить запрос.'}</p> : null
@@ -134,10 +135,17 @@ function Project() {
 }
 function ProjectSection({ section }: { section: 'participants' | 'settings' | 'summaries' | 'report' | 'audit' }) {
   const { projectId, teamId } = useParams(), workspace = useLiveWorkspace()
+  const [params] = useSearchParams()
   if (workspace.isPending) return <Loading />
   if (workspace.isError) return <ErrorText error={workspace.error} />
   const project = workspace.data.projects.find(item => item.id === projectId)
   if (!project || (teamId && !project.teams.some(team => team.id === teamId))) return <EmptyState title="Проект недоступен"><Link to="/projects">Мои проекты</Link></EmptyState>
+  if (section === 'report' && teamId) return <Navigate to={paths.report(project.id, teamId)} replace />
+  const summaryTeam = section === 'summaries' && project.teams.find(team => team.id === params.get('team'))
+  if (summaryTeam) {
+    const next = new URLSearchParams(params); next.delete('team'); next.set('tab', 'summaries')
+    return <Navigate to={{ pathname: paths.team(project.id, summaryTeam.id), search: '?' + next.toString() }} replace />
+  }
   if (section === 'settings' && !project.canManage) return <EmptyState title="Настройки недоступны"><p>Изменять настройки может руководитель проекта.</p></EmptyState>
   if (section === 'audit' && !project.canManage) return <EmptyState title="Журнал недоступен"><p>Журнал доступен руководителю и владельцу проекта.</p></EmptyState>
   const title = { participants: 'Участники', settings: 'Настройки', summaries: 'Сводки', report: 'Итоговый отчёт', audit: 'Журнал действий' }[section]
@@ -249,7 +257,7 @@ function Settings({ project }: { project: LiveProject }) {
 function Team() {
   const { projectId, teamId = '' } = useParams(), workspace = useLiveWorkspace()
   const [params, setParams] = useSearchParams()
-  const tab = ['overview', 'members', 'events'].includes(params.get('tab') ?? '') ? params.get('tab')! : 'overview'
+  const tab = ['overview', 'members', 'summaries', 'events', 'report'].includes(params.get('tab') ?? '') ? params.get('tab')! : 'overview'
   const filters: EventFilters = { kind: (params.get('kind') || undefined) as EventFilters['kind'], author: params.get('author') || undefined,
     from: params.get('from') || undefined, to: params.get('to') || undefined }
   const project = workspace.data?.projects.find(p => p.id === projectId), team = project?.teams.find(t => t.id === teamId)
@@ -275,10 +283,11 @@ function Team() {
     <div className="page-tabs" aria-label="Раздел команды">
       <button type="button" aria-pressed={tab === 'overview'} onClick={() => { const next = new URLSearchParams(params); next.delete('tab'); setParams(next) }}>Обзор</button>
       <button type="button" aria-pressed={tab === 'members'} onClick={() => { const next = new URLSearchParams(params); next.set('tab', 'members'); setParams(next) }}>Участники</button>
-      <Link to={`/projects/${project.id}/summaries?team=${encodeURIComponent(team.id)}`}>Сводки</Link>
+      <button type="button" aria-pressed={tab === 'summaries'} onClick={() => { const next = new URLSearchParams(params); next.set('tab', 'summaries'); setParams(next) }}>Сводки</button>
       <button type="button" aria-pressed={tab === 'events'} onClick={() => { const next = new URLSearchParams(params); next.set('tab', 'events'); setParams(next) }}>Лента событий</button>
-      <Link to={`/projects/${project.id}/teams/${team.id}/report`}>Итоговый отчёт</Link>
+      <button type="button" aria-pressed={tab === 'report'} onClick={() => { const next = new URLSearchParams(params); next.set('tab', 'report'); setParams(next) }}>Итоговый отчёт</button>
     </div>
+    {tab === 'summaries' || tab === 'report' ? <TeamAnalytics key={tab} project={project} team={team} summaries={tab === 'summaries'} report={tab === 'report'} /> : <>
     {team.repository && <Card className="mb-5 p-4"><h2>Загрузка истории</h2>
       <p className="mt-2 text-sm" role="status">{status.data ? `Статус: ${{ pending: 'в очереди', running: 'загружается', complete: 'завершена', failed: 'ошибка', disconnected: 'отключён' }[status.data.syncStatus]}. Событий: ${status.data._count.events}` : 'Проверяем состояние…'}</p>
       {status.data?.syncError && <p className="mt-2 text-sm">{({ USER_DISCONNECTED: 'Сбор событий остановлен пользователем. Сохранённая история доступна ниже.',
@@ -343,6 +352,7 @@ function Team() {
         {!team.memberships.length && <p className="muted">Пригласите участников в команду.</p>}
       </Panel></aside>
     </div>
+    </>}
   </>
 }
 function Member() {

@@ -17,7 +17,6 @@ function DemoApp() {
         <Route path="login" element={<Login />} />
         <Route path="invite/:code" element={<Invite />} />
         <Route element={<RequireSession />}>
-          <Route path="projects/:projectId/teams/:teamId/report" element={<Report />} />
           <Route element={<WorkspaceLayout />}>
             <Route path="projects" element={<Projects />} />
             <Route path="projects/:projectId">
@@ -26,6 +25,7 @@ function DemoApp() {
               <Route path="summaries" element={<Summaries />} />
               <Route path="settings" element={<Settings />} />
               <Route path="teams/:teamId" element={<Team />} />
+              <Route path="teams/:teamId/report" element={<Report />} />
               <Route path="teams/:teamId/members/:memberId" element={<Member />} />
             </Route>
             <Route path="*" element={<NotFound />} />

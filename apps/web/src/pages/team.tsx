@@ -8,6 +8,8 @@ import { healthLabels, teamHealth } from '../data/presentation'
 import { useDemoMutation, useTeam, useWorkspace } from '../data/workspace'
 import { paths } from '../routes'
 import { confirmCommitAuthor } from '../data/commit-authors'
+import { Summaries } from './summaries'
+import { Report } from './report'
 
 const ActivityChart = lazy(async () => ({ default: (await import('../components/activity-chart')).ActivityChart }))
 
@@ -18,7 +20,7 @@ export function Team() {
   const [params, setParams] = useSearchParams()
   if (!project || !team) return <EmptyState title="Команда недоступна"><Link to={paths.projects}>Мои проекты</Link></EmptyState>
 
-  const tab = params.get('tab') ?? 'overview'
+  const tab = ['overview', 'members', 'summaries', 'events', 'report'].includes(params.get('tab') ?? '') ? params.get('tab')! : 'overview'
   const health = healthLabels[teamHealth(team)]
   const weekly = project.summaries[0]
   const excluded = team.members.flatMap(member => member.exclusions).reduce((total, item) => total + item.lines, 0)
@@ -29,16 +31,16 @@ export function Team() {
       description={[team.repository, 'Участники: ' + team.members.length, 'События: ' + team.events.length].filter(Boolean).join(' · ')}
       actions={<>
         {team.repositoryUrl && <Button asChild variant="outline"><a href={team.repositoryUrl} target="_blank" rel="noreferrer">Открыть на GitHub</a></Button>}
-        <Button asChild><Link to={paths.report(project.id, team.id)}>Итоговый отчёт</Link></Button>
       </>}
     />
     <div className="page-tabs" aria-label="Раздел команды">
       <button type="button" aria-pressed={tab === 'overview'} onClick={() => setParams({})}>Обзор</button>
       <button type="button" aria-pressed={tab === 'members'} onClick={() => setParams({ tab: 'members' })}>Участники</button>
-      <Link to={paths.summaries(project.id) + '?team=' + encodeURIComponent(team.id)}>Сводки</Link>
+      <button type="button" aria-pressed={tab === 'summaries'} onClick={() => setParams({ tab: 'summaries' })}>Сводки</button>
       <button type="button" aria-pressed={tab === 'events'} onClick={() => setParams({ tab: 'events' })}>Лента событий</button>
+      <button type="button" aria-pressed={tab === 'report'} onClick={() => setParams({ tab: 'report' })}>Итоговый отчёт</button>
     </div>
-    <div className="detail-grid">
+    {tab === 'summaries' ? <Summaries teamId={team.id} /> : tab === 'report' ? <Report embedded /> : <div className="detail-grid">
       <div className="space-y-4">
       {tab === 'members' ? <Contributions projectId={project.id} team={team} />
         : tab === 'events' ? <><UnmatchedCommits events={team.events} action={manager ? undefined : event =>
@@ -55,10 +57,10 @@ export function Team() {
         <FlagList flags={team.flags} />
         {weekly?.teamTexts[team.id] && <Panel title="Сводка за неделю" aside={<Badge tone="primary">{weekly.label}</Badge>}>
           <p className="text-sm muted">{weekly.teamTexts[team.id]}</p>
-          <Link className="mt-3 inline-block text-xs" to={paths.summaries(project.id) + '?team=' + encodeURIComponent(team.id)}>Все сводки →</Link>
+          <Link className="mt-3 inline-block text-xs" to={paths.summaries(project.id, team.id)}>Все сводки →</Link>
         </Panel>}
         <Panel title="Защита от накрутки"><p className="text-sm muted">Строк исключено из вклада: {excluded.toLocaleString('ru-RU')}. Подробности в карточках участников.</p></Panel>
       </aside>
-    </div>
+    </div>}
   </>
 }

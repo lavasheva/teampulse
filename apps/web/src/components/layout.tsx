@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useMatch, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { Avatar, Brand } from './ui'
 import { signOut } from '../data/session'
 import { useDemoMutation, useWorkspace } from '../data/workspace'
@@ -6,11 +6,14 @@ import { paths } from '../routes'
 
 export function WorkspaceLayout() {
   const projectId = useMatch('/projects/:projectId/*')?.params.projectId
+  const routeTeamId = useMatch('/projects/:projectId/teams/:teamId/*')?.params.teamId
+  const [params] = useSearchParams()
   const workspace = useWorkspace().data
   const navigate = useNavigate()
   const logout = useDemoMutation(signOut)
   const project = workspace?.projects.find(item => item.id === projectId)
   const manager = workspace?.user?.role === 'manager'
+  const team = project?.teams.find(item => item.id === (routeTeamId ?? params.get('team'))) ?? (!manager ? project?.teams[0] : undefined)
 
   return (
     <div className="workspace">
@@ -24,7 +27,7 @@ export function WorkspaceLayout() {
           {manager && <Link to={paths.projects + '?new=1'}>+ Новый проект</Link>}
           {project && <>
             <p>Проект</p>
-            <NavLink to={paths.summaries(project.id)}>Сводки</NavLink>
+            <NavLink to={paths.summaries(project.id, team?.id)}>Сводки</NavLink>
             <NavLink to={paths.participants(project.id)}>Участники</NavLink>
             {manager && <NavLink to={paths.settings(project.id)}>Настройки</NavLink>}
           </>}

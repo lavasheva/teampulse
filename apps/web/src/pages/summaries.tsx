@@ -14,7 +14,7 @@ export function Summaries() {
   if (!project) return <EmptyState title="Проект недоступен"><Link to={paths.projects}>Мои проекты</Link></EmptyState>
 
   const teamId = params.get('team')
-  const filteredTeam = project.teams.find(team => team.id === teamId)
+  const filteredTeam = project.teams.find(team => team.id === teamId) ?? (!manager ? project.teams[0] : undefined)
   const summary = project.summaries.find(item => item.id === params.get('week')) ?? project.summaries[0]
   const teams = filteredTeam ? [filteredTeam] : teamsByHealth(project.teams)
   const latest = summary?.id === project.summaries[0]?.id

@@ -35,7 +35,7 @@ export function Team() {
     <div className="page-tabs" aria-label="Раздел команды">
       <button type="button" aria-pressed={tab === 'overview'} onClick={() => setParams({})}>Обзор</button>
       <button type="button" aria-pressed={tab === 'members'} onClick={() => setParams({ tab: 'members' })}>Участники</button>
-      <Link to={paths.summaries(project.id) + '?team=' + encodeURIComponent(team.id)}>Сводки</Link>
+      <Link to={paths.summaries(project.id, team.id)}>Сводки</Link>
       <button type="button" aria-pressed={tab === 'events'} onClick={() => setParams({ tab: 'events' })}>Лента событий</button>
     </div>
     <div className="detail-grid">
@@ -55,7 +55,7 @@ export function Team() {
         <FlagList flags={team.flags} />
         {weekly?.teamTexts[team.id] && <Panel title="Сводка за неделю" aside={<Badge tone="primary">{weekly.label}</Badge>}>
           <p className="text-sm muted">{weekly.teamTexts[team.id]}</p>
-          <Link className="mt-3 inline-block text-xs" to={paths.summaries(project.id) + '?team=' + encodeURIComponent(team.id)}>Все сводки →</Link>
+          <Link className="mt-3 inline-block text-xs" to={paths.summaries(project.id, team.id)}>Все сводки →</Link>
         </Panel>}
         <Panel title="Защита от накрутки"><p className="text-sm muted">Строк исключено из вклада: {excluded.toLocaleString('ru-RU')}. Подробности в карточках участников.</p></Panel>
       </aside>

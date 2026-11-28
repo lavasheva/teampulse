@@ -89,8 +89,51 @@ test('views weekly summaries, saves settings and prints the team report', async 
   await expect(page.locator('html')).toHaveAttribute('data-print-requested', 'yes')
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('button', { name: 'Печать' })).toBeHidden()
+  await expect(page.getByRole('navigation', { name: 'Навигация', exact: true })).toBeHidden()
+  await expect(page.locator('.workspace')).toHaveCSS('display', 'block')
+  await expect(page.getByRole('main')).toHaveCSS('padding', '0px')
   await expect(page.getByRole('heading', { name: 'История флагов' })).toBeVisible()
 })
+
+for (const role of ['teacher', 'student'] as const) {
+  test(`keeps summaries and the report inside the workspace for the ${role}`, async ({ page }) => {
+    if (role === 'teacher') {
+      await signInAsTeacher(page)
+      await page.goto('/projects/web/teams/kodzilla')
+    } else {
+      await page.goto('/invite/web-2026')
+      await page.getByRole('button', { name: 'Войти через GitHub' }).click()
+      await page.getByRole('button', { name: 'Перейти к команде' }).click()
+    }
+
+    const main = page.getByRole('main')
+    const navigation = page.getByRole('navigation', { name: 'Навигация', exact: true })
+    const returnToTeam = main.getByRole('link', { name: '← Кодзилла', exact: true })
+
+    await main.getByRole('link', { name: 'Сводки', exact: true }).click()
+    await expect(main.getByRole('heading', { name: 'Сводки', exact: true })).toBeVisible()
+    await expect(navigation).toBeVisible()
+    await page.reload()
+    await expect(navigation.getByRole('link', { name: 'Сводки', exact: true })).toHaveAttribute('aria-current', 'page')
+    await returnToTeam.click()
+    await expect(main.getByRole('heading', { name: /Кодзилла/ })).toBeVisible()
+
+    await main.getByRole('link', { name: 'Итоговый отчёт', exact: true }).click()
+    await expect(main.getByRole('heading', { name: 'Итоговый отчёт', exact: true })).toBeVisible()
+    await expect(navigation).toBeVisible()
+    await expect(main).toHaveCount(1)
+    await page.reload()
+    await expect(navigation).toBeVisible()
+    await returnToTeam.click()
+    await expect(main.getByRole('heading', { name: /Кодзилла/ })).toBeVisible()
+    await page.goBack()
+    await expect(main.getByRole('heading', { name: 'Итоговый отчёт', exact: true })).toBeVisible()
+    await expect(navigation).toBeVisible()
+    await navigation.getByRole('link', { name: 'Участники', exact: true }).click()
+    await expect(main.getByRole('heading', { name: 'Участники', exact: true })).toBeVisible()
+    expect(page.context().pages()).toHaveLength(1)
+  })
+}
 
 test('keeps the mobile workspace within the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -98,5 +141,12 @@ test('keeps the mobile workspace within the viewport', async ({ page }) => {
   await page.goto('/projects/web/teams/kodzilla')
   await expect(page.getByRole('heading', { name: /Кодзилла/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Вклад по видам работы' })).toBeVisible()
+  expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByRole('main').getByRole('link', { name: 'Сводки', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Сводки', exact: true })).toBeVisible()
+  expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByRole('link', { name: '← Кодзилла', exact: true }).click()
+  await page.getByRole('link', { name: 'Итоговый отчёт', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Итоговый отчёт', exact: true })).toBeVisible()
   expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(390)
 })

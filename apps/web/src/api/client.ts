@@ -1,6 +1,7 @@
 import type { AuthSessionResponse, CollectedEventsResponse, CreateOrganizationInput, CreateProjectInput,
   CreatedInvitationResponse, CreatedProjectResponse, InvitationResponse, LiveProjectSettings, LiveWorkspaceResponse,
   MemberActivityResponse, OrganizationResponse, ProjectAccessResponse, RepositorySyncResponse, UnmatchedIdentitiesResponse } from '@teampulse/shared'
+import type { BillingSelectionInput, BillingState } from '@teampulse/shared'
 import type { AnalyticsResponse, CollectedEventResponse, EventFilters, ProjectAuditResponse } from '@teampulse/shared'
 
 export class ApiError extends Error {
@@ -33,6 +34,9 @@ export const api = {
     catch (error) { if (error instanceof ApiError && error.status === 401) return null; throw error }
   },
   async logout() { await request<void>('/auth/logout', 'POST'); csrf = undefined },
+  billing: () => request<BillingState>('/billing'),
+  selectBillingPlan: (input: BillingSelectionInput) => request<BillingState>('/billing/selection', 'PUT', input),
+  requestUniversity: () => request<BillingState>('/billing/university-request', 'PUT'),
   workspace: () => request<LiveWorkspaceResponse>('/workspace'),
   analytics: (teamId: string) => request<AnalyticsResponse>(`/teams/${id(teamId)}/analytics`),
   refreshAnalytics: (teamId: string) => request(`/teams/${id(teamId)}/analytics/refresh`, 'POST'),

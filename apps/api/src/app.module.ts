@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { BillingController } from './billing/billing.controller'
 import { HealthController } from './health.controller'
 import { PrismaService } from './prisma.service'
 import { APP_GUARD } from '@nestjs/core'
@@ -30,7 +31,7 @@ import { AnalyticsQueue } from './analytics/analytics.queue'
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }])],
-  controllers: [HealthController, AuthController, WorkspaceController, ClientController, WebhooksController, RepositoriesController, IdentitiesController, AccessController, ActivityController, AnalyticsController],
+  controllers: [HealthController, BillingController, AuthController, WorkspaceController, ClientController, WebhooksController, RepositoriesController, IdentitiesController, AccessController, ActivityController, AnalyticsController],
   providers: [PrismaService, AuthService, GitHubClient, WorkspaceService, GitHubAppClient, DeliveryProcessor, EventsQueue,
     EventStore, HistorySource, HistoryService, ClientService, AnalyticsInputService, AccessService, AnalyticsService, AnalyticsQueue,
     { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: SessionGuard }],

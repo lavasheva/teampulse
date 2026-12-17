@@ -46,6 +46,20 @@ enum EventKind {
   issue_closed
 }
 
+enum BillingPlan {
+  free
+  teacher
+  organization
+}
+
+model BillingPreference {
+  userId                String      @id @db.Uuid
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId                BillingPlan @default(free)
+  participants          Int?
+  universityRequestedAt DateTime?
+}
+
 model User {
   id              String               @id @default(uuid()) @db.Uuid
   githubId        String               @unique
@@ -60,6 +74,7 @@ model User {
   teams           TeamMembership[]
   identities      GitIdentity[]
   sessions        Session[]
+  billingPreference BillingPreference?
   identityActions IdentityResolution[]
   projectActions  ProjectAudit[]
 }

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import type { BillingSelectionInput } from '@teampulse/shared'
 import type { EventFilters, LiveProject, LiveProjectSettings } from '@teampulse/shared'
 import { Badge, Brand, Button, Card, EmptyState, PageHeader, Panel } from '../components/ui'
 import { api } from './client'
@@ -68,7 +69,20 @@ function Protected({ children }: { children: ReactNode }) {
 }
 function ApiPlans() {
   const user = useSession().data?.user
-  return user ? <Plans key={user.id} account={`api:${user.id}`} /> : null
+  const queries = useQueryClient()
+  const key = ['api', 'billing', user?.id] as const
+  const billing = useQuery({ queryKey: key, queryFn: api.billing, enabled: Boolean(user), retry: false })
+  async function save(input: BillingSelectionInput | { planId: 'university' }) {
+    await queries.cancelQueries({ queryKey: key })
+    const state = input.planId === 'university' ? await api.requestUniversity() : await api.selectBillingPlan(input)
+    if (queries.getQueryData<Awaited<ReturnType<typeof api.session>>>(sessionKey)?.user.id === user?.id) {
+      queries.setQueryData(key, state)
+    }
+  }
+  if (!user || billing.isPending) return <Loading />
+  if (billing.isError) return <EmptyState title="Не удалось загрузить тарифы"><ErrorText error={billing.error} />
+    <Button onClick={() => void billing.refetch()}>Повторить</Button></EmptyState>
+  return <Plans key={user.id} account={user.id} live={{ state: billing.data, save }} />
 }
 function Projects() {
   const workspace = useLiveWorkspace()

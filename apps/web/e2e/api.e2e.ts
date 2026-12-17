@@ -2,6 +2,24 @@ import { expect, test } from '@playwright/test'
 
 test.afterAll(async ({ request }) => { await request.post('http://127.0.0.1:3010/__test/cleanup') })
 
+test('real API: plan and estimate persist after a reload', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Войти через GitHub' }).click()
+  await page.getByRole('link', { name: 'Войти как руководитель' }).click()
+  await page.getByRole('link', { name: 'Тарифы', exact: true }).click()
+  await page.getByRole('button', { name: 'Рассчитать стоимость' }).click()
+  await page.getByRole('spinbutton', { name: 'Активных участников в месяц' }).fill('25')
+  await page.getByRole('button', { name: 'Подтвердить выбор' }).click()
+  await expect(page.getByText('Сохранённый расчёт:', { exact: false })).toContainText('25 участников')
+  await page.reload()
+  await expect(page.getByText('Сохранённый расчёт:', { exact: false })).toContainText(/2\s500–7\s500 ₽/)
+  await expect(page.getByRole('button', { name: 'Изменить расчёт' })).toBeVisible()
+  expect(await page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith('teampulse.activePlan:api:')))).toBe(false)
+  await page.getByRole('button', { name: 'Запросить условия' }).click()
+  await page.getByRole('button', { name: 'Подтвердить демо-запрос' }).click()
+  await expect(page.getByRole('button', { name: 'Демо-запрос сохранён' })).toBeDisabled()
+})
+
 test('real API: OAuth, project, invitation, signed event, authorship and logout', async ({ page, browser, request }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Войти через GitHub' }).click()
@@ -10,8 +28,11 @@ test('real API: OAuth, project, invitation, signed event, authorship and logout'
   await page.getByLabel('Название организации', { exact: true }).fill('Кафедра API E2E')
   await page.getByRole('button', { name: 'Создать организацию', exact: true }).click()
   await page.getByLabel('Название проекта', { exact: true }).fill('Проект API E2E')
-  await page.getByLabel('Начало', { exact: true }).fill('2026-11-01')
-  await page.getByLabel('Защита', { exact: true }).fill('2026-12-01')
+  // The fake GitHub event uses the current time, so keep it inside the tested project.
+  const now = new Date()
+  const end = new Date(now.getTime() + 30 * 86_400_000)
+  await page.getByLabel('Начало', { exact: true }).fill(now.toISOString().slice(0, 10))
+  await page.getByLabel('Защита', { exact: true }).fill(end.toISOString().slice(0, 10))
   await page.getByLabel('Первая команда', { exact: true }).fill('Команда API')
   await page.getByRole('button', { name: 'Создать проект', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Проект API E2E', exact: true })).toBeVisible()

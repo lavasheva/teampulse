@@ -1,5 +1,6 @@
 export type Role = 'manager' | 'participant'
 export type * from './api'
+export type * from './billing'
 export type * from './analytics'
 
 export interface DemoUser {

@@ -32,6 +32,7 @@ COPY --from=build --chown=node:node /app/packages/analytics /app/packages/analyt
 COPY --from=build --chown=node:node /app/packages/shared /app/packages/shared
 COPY --from=build /app/apps/web/dist /srv/teampulse
 COPY deploy/render-start.sh /app/render-start.sh
+COPY deploy/render-import.cjs /app/render-import.cjs
 USER node
 EXPOSE 10000
 CMD ["sh", "/app/render-start.sh"]

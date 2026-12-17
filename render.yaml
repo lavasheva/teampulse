@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: teampulse-study
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./deploy/render.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: teampulse-study-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: teampulse-study-queue
+          property: connectionString
+      - key: GITHUB_EVENTS_ENABLED
+        value: "false"
+      - key: GITHUB_APP_PRIVATE_KEY_PATH
+        value: /etc/secrets/teampulse-github-app.pem
+  - type: keyvalue
+    name: teampulse-study-queue
+    plan: free
+    region: frankfurt
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: teampulse-study-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    ipAllowList: []

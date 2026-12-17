@@ -29,6 +29,7 @@ export function WorkspaceFrame({ projects, user, onLogout, loggingOut, allowCrea
           {project.canManage && project.auditAvailable && <NavLink to={paths.audit(project.id)}>Журнал действий</NavLink>}
         </>}
       </nav>
+      <NavLink to={paths.plans} className="sidebar-plan-link">Тарифы</NavLink>
       <div className="sidebar-profile">
         <Avatar name={user.name} />
         <div className="min-w-0 flex-1 break-words"><strong>{user.name}</strong><small>{user.label}</small></div>

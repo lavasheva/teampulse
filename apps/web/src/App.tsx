@@ -3,10 +3,16 @@ import { WorkspaceLayout } from './components/layout'
 import { RequireSession } from './components/session'
 import { Invite, Login, Member, NotFound, Overview, Participants, Projects, Report, Settings, Summaries, Team } from './pages'
 import { paths } from './routes'
-import { useWorkspaceStorageEvents } from './data/workspace'
+import { Plans } from './pages/plans'
+import { useWorkspace, useWorkspaceStorageEvents } from './data/workspace'
 import { lazy, Suspense } from 'react'
 
 const ApiApp = lazy(() => import('./api/App'))
+
+function DemoPlans() {
+  const user = useWorkspace().data?.user
+  return user ? <Plans key={user.id} account={`demo:${user.id}`} /> : null
+}
 
 function DemoApp() {
   useWorkspaceStorageEvents()
@@ -19,6 +25,7 @@ function DemoApp() {
         <Route element={<RequireSession />}>
           <Route element={<WorkspaceLayout />}>
             <Route path="projects" element={<Projects />} />
+            <Route path="plans" element={<DemoPlans />} />
             <Route path="projects/:projectId">
               <Route index element={<Overview />} />
               <Route path="participants" element={<Participants />} />

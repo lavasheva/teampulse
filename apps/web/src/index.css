@@ -69,6 +69,8 @@
   .sidebar-nav p { @apply mt-3 mb-1 px-3 text-[11px] font-medium text-muted uppercase max-md:hidden; }
   .sidebar-nav a, .sidebar-nav button { @apply block w-full rounded-md px-3 py-2 text-left text-sm text-muted hover:bg-canvas hover:text-ink hover:no-underline max-md:w-auto; }
   .sidebar-nav a[aria-current=page], .sidebar-nav .nav-current { @apply bg-[#efedff] font-semibold text-brand; }
+  .sidebar-plan-link { @apply mb-2 block shrink-0 rounded-md px-3 py-2 text-sm text-muted hover:bg-canvas hover:text-ink hover:no-underline max-md:mt-2; }
+  .sidebar-plan-link[aria-current=page] { @apply bg-[#efedff] font-semibold text-brand; }
   .sidebar-profile { @apply mt-auto flex items-center gap-2 border-t border-line px-3 pt-3 text-xs max-md:mt-3; }
   .sidebar-profile small { @apply block text-muted; }
   .workspace-content { @apply w-full min-w-0 p-8 max-md:p-4; }

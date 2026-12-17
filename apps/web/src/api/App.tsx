@@ -6,6 +6,7 @@ import { Badge, Brand, Button, Card, EmptyState, PageHeader, Panel } from '../co
 import { api } from './client'
 import { sessionKey, useApiMutation, useLiveWorkspace, useSession } from './hooks'
 import { WorkspaceFrame } from '../components/workspace-frame'
+import { Plans } from '../pages/plans'
 import { CollectedTeamCard } from '../components/project-team-card'
 import { CollectedMembers } from '../components/contributions'
 import { auditLabels, eventLabels, roleLabel } from './labels'
@@ -64,6 +65,10 @@ function Protected({ children }: { children: ReactNode }) {
   if (session.isError) return <EmptyState title="Не удалось проверить вход"><ErrorText error={session.error} /><Button onClick={() => void session.refetch()}>Повторить</Button></EmptyState>
   if (!session.data) return <Login />
   return children
+}
+function ApiPlans() {
+  const user = useSession().data?.user
+  return user ? <Plans key={user.id} account={`api:${user.id}`} /> : null
 }
 function Projects() {
   const workspace = useLiveWorkspace()
@@ -389,6 +394,7 @@ export default function ApiApp() {
     <Route path="login" element={<Protected><Navigate to="/projects" replace /></Protected>} />
     <Route path="invite/:code" element={<Invitation />} />
     <Route path="projects" element={<Protected><Projects /></Protected>} />
+    <Route path="plans" element={<Protected><ApiPlans /></Protected>} />
     <Route path="projects/:projectId" element={<Protected><Project /></Protected>} />
     <Route path="projects/:projectId/participants" element={<Protected><ProjectSection section="participants" /></Protected>} />
     <Route path="projects/:projectId/settings" element={<Protected><ProjectSection section="settings" /></Protected>} />

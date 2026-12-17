@@ -1,6 +1,7 @@
 export const paths = {
   login: '/login',
   projects: '/projects',
+  plans: '/plans',
   exampleInvite: '/invite/web-2026',
   invite: (code: string) => '/invite/' + encodeURIComponent(code),
   project: (id: string) => '/projects/' + encodeURIComponent(id),
